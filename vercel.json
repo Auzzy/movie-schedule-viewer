@@ -1,74 +1,61 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
-    "crons": [{
-        "path": "/update-showtimes",
-        "schedule": "0 0 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 2 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 4 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 6 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 8 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 10 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 12 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 14 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 16 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 18 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 20 * * *"
-    }, {
-        "path": "/update-showtimes",
-        "schedule": "0 22 * * *"
-    }, {
-        "path": "/send-deletion-report",
-        "schedule": "0 5 * * *"
-    }, {
-        "path": "/send-watchlist-notifications",
-        "schedule": "0 6 * * *"
-    }, {
-        "path": "/send-watchlist-notifications",
-        "schedule": "0 17 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/AMC%20Methuen",
-        "schedule": "0 4 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/AMC%20Boston%20Common",
-        "schedule": "0 4 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/AMC%20Tyngsboro",
-        "schedule": "0 4 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/AMC%20Causeway",
-        "schedule": "0 4 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/Apple%20Hooksett",
-        "schedule": "0 5 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/Apple%20Merrimack",
-        "schedule": "0 5 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/Apple%20Cinema%20Providence",
-        "schedule": "0 5 * * *"
-    }, {
-        "path": "/gather-fandango-auditoriums/O'Neil%20Londonderry",
-        "schedule": "0 5 * * *"
-    }]
+    "schedules": {
+        "update-showtimes": {
+            "path": "/update-showtimes",
+            "schedule": "0 */2 * * *",
+            "requestMethod": "GET"
+        },
+        "deletion-report": {
+            "path": "/send-deletion-report",
+            "schedule": "0 0 1 * *",
+            "requestMethod": "GET"
+        },
+        "watchlist-notifications": {
+            "path": "/send-watchlist-notifications",
+            "schedule": "0 6,17 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-AMC-Methuen": {
+            "path": "/gather-fandango-auditoriums/AMC%20Methuen",
+            "schedule": "0 4 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-AMC-Boston-Common": {
+            "path": "/gather-fandango-auditoriums/AMC%20Boston%20Common",
+            "schedule": "0 4 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-AMC-Tyngsboro": {
+            "path": "/gather-fandango-auditoriums/AMC%20Tyngsboro",
+            "schedule": "0 4 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-AMC-Causeway": {
+            "path": "/gather-fandango-auditoriums/AMC%20Causeway",
+            "schedule": "0 4 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-AMC-Assembly-Row": {
+            "path": "/gather-fandango-auditoriums/AMC%20Assembly%20Row",
+            "schedule": "0 5 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-Apple-Hooksett": {
+            "path": "/gather-fandango-auditoriums/Apple%20Hooksett",
+            "schedule": "0 5 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-Apple-Merrimack": {
+            "path": "/gather-fandango-auditoriums/Apple%20Merrimack",
+            "schedule": "0 5 * * *",
+            "requestMethod": "GET"
+        },
+        "auditoriums-Apple-Providence": {
+            "path": "/gather-fandango-auditoriums/Apple%20Cinema%20Providence",
+            "schedule": "0 5 * * *",
+            "requestMethod": "GET"
+        }
+    }
 }
 
