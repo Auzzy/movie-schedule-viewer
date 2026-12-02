@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from retriever import orm
 from retriever.movie_times_lib import collect_schedule, \
         gather_fandango_screens_by_theater, gather_fandango_screens_new_showtimes, \
-        send_error_email, send_deletion_report, send_watchlist_notification
+        send_error_email, send_deletion_report, send_multi_error_email, send_watchlist_notification
 from retriever.schedule import Filter, FullSchedule
 from retriever.utils import get_days_to_scan, offset_timezone
 
@@ -217,27 +217,35 @@ def scan():
     try:
         print(f"Showtime scan starting at {datetime.now(timezone.utc)} UTC")
 
+        error_by_theater = {}
+
         days_to_scan = get_days_to_scan()
         theaters_to_scan = os.environ.get("MOVIE_VIEWER_THEATERS", "").split(",")
         for theater_name in theaters_to_scan:
-            theater = orm.get_theater(theater_name, is_open=True)
-            if not theater:
-                print(f"Tried to scan closed theater: {theater_name}")
-                continue
+            try:
+                theater = orm.get_theater(theater_name, is_open=True)
+                if not theater:
+                    print(f"Tried to scan closed theater: {theater_name}")
+                    continue
 
-            tz = offset_timezone(theater["tzname"])
-            today = datetime.now(tz).date()
-            date_range = (today, today + timedelta(days=days_to_scan))
+                tz = offset_timezone(theater["tzname"])
+                today = datetime.now(tz).date()
+                date_range = (today, today + timedelta(days=days_to_scan))
 
-            print(f"Updating the showtimes for {theater_name} between {date_range[0].isoformat()} and {date_range[1].isoformat()}...")
-            schedule = collect_schedule(theater_name, None, date_range, Filter.empty(), True)
-            if schedule:
-                orm.store_showtimes(schedule)
+                print(f"Updating the showtimes for {theater_name} between {date_range[0].isoformat()} and {date_range[1].isoformat()}...")
+                schedule = collect_schedule(theater_name, None, date_range, Filter.empty(), True)
+                if schedule:
+                    orm.store_showtimes(schedule)
+            except Exception as exc:
+                error_by_theater[theater_name] = exc
 
         gather_fandango_screens_new_showtimes(start_time)
 
-        print(f"Showtime scan completed at {datetime.now(timezone.utc)} UTC")
-        success = True
+        print(f"Showtime scan completed at {datetime.now(timezone.utc)} UTC with {len(error_by_theater)} error(s)")
+        success = not bool(error_by_theater)
+
+        if error_by_theater:
+            send_multi_error_email(error_by_theater.values())
     except Exception as exc:
         send_error_email(exc)
         success = False
