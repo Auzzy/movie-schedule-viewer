@@ -206,7 +206,7 @@ def gather_seat_info(showtimes):
             elif isinstance(seat_info, list):
                 if any(payload.get("id") in SEAT_INFO_ERROR_CODES for payload in seat_info):
                     continue
-                print(f"UNKNOWN: {showtime['title']} @ {showtime['start_time']}: {seat_info}")
+                print(f"[SEAT INFO] Unknown: {showtime['title']} @ {showtime['start_time']}: {seat_info}")
             elif seat_info.get("error"):
                 # This may occur when "type" == "soldout".
                 continue
@@ -214,9 +214,12 @@ def gather_seat_info(showtimes):
             try:
                 hash_to_auditorium[showtime["extra_properties"]["hash"]] = seat_info["auditoriumId"]
             except TypeError as exc:
-                raise ValueError(f"SEAT INFO: {seat_info}")
+                if isinstance(seat_info, dict) and seat_info.get("id") == "RateLimitError":
+                    print(f"[SEAT INFO] Rate limit error for {showtime['title']} @ {showtime['start_time']} at {showtime['theater']} : {seat_info.get('message')}")
+                else:
+                    raise ValueError(f"Seat info error: {seat_info}")
             except Exception as exc:
-                print(seat_info)
+                print(f"[SEAT INFO] Error: {seat_info}")
                 raise exc
             
     return hash_to_auditorium
