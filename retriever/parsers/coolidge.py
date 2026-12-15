@@ -187,6 +187,10 @@ def _load_schedule(page, day, tzname, open_captions_dict, signature_programs_dic
         if not attributes:
             attributes.append("Standard")
 
+        if attributes == ["Special Events"] and raw_programs == ["Speaker"]:
+            print(f"'{name}' @ Coolidge Corner is marked with Special Event and Speaker. Skipping...")
+            continue
+
         for showing_el in movie_info.find_all(class_="showtime-ticket__button"):
             programs = raw_programs.copy()
             qs_dict = parse_qs(urlsplit(showing_el["href"]).query)
