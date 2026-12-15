@@ -47,7 +47,7 @@ def _dict_find_by_value(adict, target_value):
     return None
 
 def _apply_projection_specifics(name, raw_showtime, day, tzname, attributes):
-    showtime = Showing._parse_showtime(raw_showtime, tzname)
+    showtime = Showing._parse_showtime(raw_showtime, day, tzname).timetz()
     projection_specifics = projection_specifics_cache.get(name)
     if projection_specifics:
         fmt = projection_specifics["format"]
@@ -92,7 +92,12 @@ def _load_projection_specifics(movie_detail_path, fmt, tzname):
 
                 day = end_date
                 while True:
-                    day_to_times[day] = [Showing._parse_showtime(time_str, tzname) for time_str in time_matches]
+                    for time_str in time_matches:
+                        showtime = Showing._parse_showtime(time_str, day, tzname)
+                        showdate = showtime.date()
+                        # I don't know how the Coolidge handles movies that start after midnight, but this should work if it ever happens.
+                        day_to_times[showdate] = day_to_times.get(showdate, []) + [showtime.timetz()]
+
                     if day.weekday() == list(day_abbr).index(day_matches[0]):
                         break
 

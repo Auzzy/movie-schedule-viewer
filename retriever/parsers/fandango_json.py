@@ -98,7 +98,8 @@ def _load_schedule(showtimes_json, theater_info):
                 id_ = showtime.get("id")
                 hash_ = showtime["showtimeHashCode"]
                 type_ = showtime["type"]
-                movie.add_raw_showing(id_, showtime["date"], day, tzname, fmt, None, language, programs, hash=hash_, type=type_)
+                raw_date = showtime["ticketingDate"]
+                movie.add_raw_showing(id_, raw_date, day, tzname, fmt, None, language, programs, hash=hash_, type=type_)
 
     return schedule
 

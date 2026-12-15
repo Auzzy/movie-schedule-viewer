@@ -122,23 +122,25 @@ class Filter:
 
 class Showing:
     @staticmethod
-    def _parse_showtime(raw_showtime, tzname):
+    def _parse_showtime(raw_showtime, day, tzname):
         tz = offset_timezone(tzname)
         if isinstance(raw_showtime, datetime):
             showtime = raw_showtime
         else:
-            raw_showtime = raw_showtime.replace('p', 'pm').replace('a', 'am').replace('mm', 'm')
-            raw_showtime = raw_showtime.replace(" ", "")
             try:
-                showtime = datetime.strptime(raw_showtime, "%I:%M%p")
+                showtime = datetime.fromisoformat(raw_showtime)
             except Exception:
-                showtime = datetime.strptime(raw_showtime, "%I%p")
-        return showtime.replace(tzinfo=tz).timetz()
+                raw_showtime = raw_showtime.replace('p', 'pm').replace('a', 'am').replace('mm', 'm').replace(" ", "")
+                try:
+                    parsed_showtime = datetime.strptime(raw_showtime, "%I:%M%p")
+                except Exception:
+                    parsed_showtime = datetime.strptime(raw_showtime, "%I%p")
+                showtime = datetime.combine(day, parsed_showtime.timetz())
+        return showtime.replace(tzinfo=tz)
 
     @staticmethod
     def create(id_, raw_start_time, runtime_min, day, tzname, fmt, screen, language=None, programs=set(), **extra_properties):
-        start_time = Showing._parse_showtime(raw_start_time, tzname)
-        start = datetime.combine(day, start_time)
+        start = Showing._parse_showtime(raw_start_time, day, tzname)
         end = start + timedelta(minutes=runtime_min)
         lang = language or "UNKNOWN"
         return Showing(id_, fmt, lang, programs, start, end, screen, **extra_properties)
