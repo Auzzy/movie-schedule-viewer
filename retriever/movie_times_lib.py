@@ -216,7 +216,7 @@ def send_multi_error_email(excs):
     for idx, exc in enumerate(excs):
         exc_str = "".join(traceback.format_exception(exc))
         error_attachments.append(_build_attachment(exc_str, f"error-{idx}.txt"))
-    _send_email("Schedule Updater encountered an error", error_attachments)
+    _send_email("Schedule Updater encountered an error", "See attached", attachments=error_attachments)
 
 
 def add_theater(name, *, tzname, parser, is_open=True, rank=None, fullname=None):
